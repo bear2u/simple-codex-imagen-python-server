@@ -22,7 +22,7 @@ class ImageApiTest(unittest.TestCase):
             app.output_root = app.Path(tmp).resolve()
 
             def write_image(*args, **kwargs):
-                image = app.Path(tmp) / "products" / "cube.png"
+                image = app.Path(tmp) / "job-id" / "cube.png"
                 image.parent.mkdir(parents=True, exist_ok=True)
                 image.write_bytes(b"png")
                 return SimpleNamespace(final_response="done")
@@ -42,11 +42,13 @@ class ImageApiTest(unittest.TestCase):
                             "filename": "cube.png",
                         },
                     )
+                    copied_exists = (app.Path(tmp) / "products" / "cube.png").exists()
             finally:
                 app.output_root = old_output_root
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["image_base64"], base64.b64encode(b"png").decode())
+        self.assertTrue(copied_exists)
         self.assertEqual(response.json()["job_id"], "job-id")
         self.assertEqual(response.json()["filename"], "cube.png")
         self.assertEqual(response.json()["image_url"], "/images/files/products/cube.png")

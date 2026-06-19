@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import re
+import shutil
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -103,19 +104,21 @@ def _safe_output_path(
 def generate_image(body: ImageRequest) -> ImageResponse:
     job_id = uuid.uuid4().hex
     image_path, relative_path = _safe_output_path(job_id, body.output_dir, body.folder, body.filename)
-    job_dir = image_path.parent
+    job_dir = (output_root / job_id).resolve()
+    staged_path = job_dir / image_path.name
     job_dir.mkdir(parents=True, exist_ok=True)
+    image_path.parent.mkdir(parents=True, exist_ok=True)
 
     prompt = f"""
 Create exactly one PNG image at this path:
-{image_path}
+{staged_path}
 
 Requirements:
 - Match this user prompt: {body.prompt}
 - Size preference: {body.size}
 - Quality preference: {body.quality}
 - Background preference: {body.background}
-- Write the final PNG to {image_path.name} only.
+- Write the final PNG to {staged_path.name} only.
 - Do not create a web app, do not create documentation, do not ask questions.
 - If you need an image generation backend, use the environment and installed Python packages available in this project.
 """
@@ -133,15 +136,18 @@ Requirements:
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    if not image_path.exists():
+    if not staged_path.exists():
         raise HTTPException(
             status_code=502,
             detail={
-                "message": f"Codex did not create {image_path.name}",
+                "message": f"Codex did not create {staged_path.name}",
                 "codex_response": result.final_response,
                 "job_id": job_id,
             },
         )
+
+    if staged_path != image_path:
+        shutil.copyfile(staged_path, image_path)
 
     image_base64 = base64.b64encode(image_path.read_bytes()).decode()
     return ImageResponse(

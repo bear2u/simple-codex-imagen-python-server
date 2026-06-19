@@ -8,4 +8,5 @@ services:
     volumes:
       - ./generated:/app/generated
       - ${HOME}/.codex:/root/.codex
+      - ${HOME}:${HOME}
     restart: unless-stopped
