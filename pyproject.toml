@@ -1,0 +1,23 @@
+[project]
+name = "python-codex-image-gen"
+version = "0.1.0"
+description = "FastAPI image generation API using OpenAI, with optional Codex SDK endpoint."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "openai>=2.0.0",
+    "openai-codex>=0.1.0b3",
+    "pydantic>=2.10.0,<2.14.0",
+    "pydantic-settings>=2.6.0",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27.0",
+]
+
+[tool.uv]
+package = false
+prerelease = "allow"

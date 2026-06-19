@@ -1,0 +1,11 @@
+services:
+  image-api:
+    build: .
+    ports:
+      - "8010:8010"
+    env_file:
+      - .env
+    volumes:
+      - ./generated:/app/generated
+      - ${HOME}/.codex:/root/.codex:ro
+    restart: unless-stopped
