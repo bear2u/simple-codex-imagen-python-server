@@ -56,6 +56,23 @@ Swagger UI: `http://localhost:8010/docs`
 
 ## Codex SDK Endpoint
 
+## Generate Text
+
+```bash
+curl -X POST http://localhost:8010/text/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"사과 이미지를 설명해줘"}'
+```
+
+Response:
+
+```json
+{
+  "text": "...",
+  "codex_response": "..."
+}
+```
+
 ```bash
 curl -X POST http://localhost:8000/codex/run \
   -H 'Content-Type: application/json' \

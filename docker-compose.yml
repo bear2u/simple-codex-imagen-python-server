@@ -7,5 +7,5 @@ services:
       - .env
     volumes:
       - ./generated:/app/generated
-      - ${HOME}/.codex:/root/.codex:ro
+      - ${HOME}/.codex:/root/.codex
     restart: unless-stopped

@@ -67,6 +67,23 @@ class ImageApiTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
 
+    def test_generate_text_returns_codex_response(self):
+        fake_codex = Mock()
+        fake_thread = Mock()
+        fake_codex.__enter__ = Mock(return_value=fake_codex)
+        fake_codex.__exit__ = Mock(return_value=None)
+        fake_codex.thread_start.return_value = fake_thread
+        fake_thread.run.return_value = SimpleNamespace(final_response="hello")
+
+        with patch.object(app, "Codex", return_value=fake_codex):
+            response = TestClient(app.app).post(
+                "/text/generate",
+                json={"prompt": "say hello"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["text"], "hello")
+
 
 if __name__ == "__main__":
     unittest.main()

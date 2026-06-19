@@ -53,6 +53,15 @@ class CodexRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=4000)
 
 
+class TextRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=4000)
+
+
+class TextResponse(BaseModel):
+    text: str | None
+    codex_response: str | None = None
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -143,6 +152,22 @@ Requirements:
         image_url=f"/images/files/{relative_path}" if relative_path else None,
         codex_response=result.final_response,
     )
+
+
+@app.post("/text/generate", response_model=TextResponse)
+def generate_text(body: TextRequest) -> TextResponse:
+    try:
+        with Codex() as codex:
+            thread = codex.thread_start(
+                model=settings.codex_model,
+                sandbox=Sandbox.workspace_write,
+                approval_mode=ApprovalMode.auto_review,
+                ephemeral=True,
+            )
+            result = thread.run(body.prompt, sandbox=Sandbox.workspace_write)
+            return TextResponse(text=result.final_response, codex_response=result.final_response)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @app.post("/codex/run")
